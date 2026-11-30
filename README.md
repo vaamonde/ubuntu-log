@@ -28,7 +28,7 @@ node -v
 
 ```bash
 cd /opt
-git clone https://github.com/vaamonde/ubuntu-log
+sudo git clone https://github.com/vaamonde/ubuntu-log
 node server.js            # http://127.0.0.1:8080  ·  login inicial: admin / admin
 ```
 
