@@ -18,7 +18,17 @@ Painel web (HTML/CSS/JavaScript + servidor Node.js **sem dependências** e **sem
 Requer Node.js 18+ (no Ubuntu 22.04 o pacote `nodejs` do apt é antigo: use NodeSource, `snap install node --classic` ou nvm).
 
 ```bash
-unzip ubuntu-log-auditor.zip && cd ubuntu-log-auditor
+sudo apt update
+sudo apt install curl git vim
+curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -
+sudo apt update
+sudo apt-get install nodejs
+node -v
+```
+
+```bash
+cd /opt
+git clone https://github.com/vaamonde/ubuntu-log
 node server.js            # http://127.0.0.1:8080  ·  login inicial: admin / admin
 ```
 
