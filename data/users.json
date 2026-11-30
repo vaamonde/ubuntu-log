@@ -1,0 +1,10 @@
+{
+  "users": [
+    {
+      "username": "admin",
+      "salt": "0d4cc34ad2641b79363a4c6c0b1273b3",
+      "hash": "8b0d3c8d4f3410ae7346260ed30fbd0bdf378cec0b003176208863a5761f883225c815ad0b1ec25e40fc267509acbce9b23ba20cb8b71417e9baa2ab511c4c55",
+      "mustChange": true
+    }
+  ]
+}

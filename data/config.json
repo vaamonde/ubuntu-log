@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "allowedRoots": [
+    "/var/log"
+  ],
+  "maxMB": 25,
+  "nvdApiKey": "",
+  "thresholds": {
+    "bruteForce": 8,
+    "bruteWindowMin": 10,
+    "spray": 5,
+    "portScan": 15,
+    "banRepeat": 3,
+    "protocolProbe": 10,
+    "preauthTimeouts": 20
+  },
+  "logs": [
+    {
+      "id": "ufw",
+      "name": "UFW (Firewall)",
+      "parser": "ufw",
+      "path": "/var/log/ufw.log",
+      "enabled": true,
+      "rotated": 1
+    },
+    {
+      "id": "auth",
+      "name": "OpenSSH — auth.log",
+      "parser": "auth",
+      "path": "/var/log/auth.log",
+      "enabled": true,
+      "rotated": 1
+    },
+    {
+      "id": "syslog",
+      "name": "OpenSSH — syslog",
+      "parser": "syslog",
+      "path": "/var/log/syslog",
+      "enabled": true,
+      "rotated": 0
+    },
+    {
+      "id": "tcpw-deny",
+      "name": "TCP-Wrappers — Deny",
+      "parser": "tcpw_deny",
+      "path": "/var/log/deny.log",
+      "enabled": true,
+      "rotated": 1
+    },
+    {
+      "id": "tcpw-allow",
+      "name": "TCP-Wrappers — Allow (SSH)",
+      "parser": "tcpw_allow",
+      "path": "/var/log/allow-ssh.log",
+      "enabled": true,
+      "rotated": 1
+    },
+    {
+      "id": "audit",
+      "name": "Auditd",
+      "parser": "audit",
+      "path": "/var/log/audit/audit.log",
+      "enabled": true,
+      "rotated": 1
+    },
+    {
+      "id": "fail2ban",
+      "name": "Fail2Ban",
+      "parser": "fail2ban",
+      "path": "/var/log/fail2ban.log",
+      "enabled": true,
+      "rotated": 1
+    }
+  ]
+}
