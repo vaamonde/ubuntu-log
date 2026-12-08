@@ -1,8 +1,8 @@
 'use strict';
 /*
  * Ubuntu Log Auditor — servidor HTTP sem dependências externas.
- *   HOST (padrão 127.0.0.1)  PORT (padrão 8080)  DATA_DIR  LOG_ROOT
- *   TLS_KEY / TLS_CERT (opcional, habilita HTTPS)   COOKIE_SECURE=1 (atrás de proxy HTTPS)
+ *   HOST (padrão 127.0.0.1)  PORT (padrão 8080) DATA_DIR  LOG_ROOT
+ *   TLS_KEY / TLS_CERT (opcional, habilita HTTPS) COOKIE_SECURE=1 (atrás de proxy HTTPS)
  */
 const http = require('http');
 const https = require('https');
