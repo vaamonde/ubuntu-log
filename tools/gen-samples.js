@@ -108,4 +108,51 @@ w('allow-ssh.log', sorted(allow).map(tcpw));
 let serial = 100;
 w('audit/audit.log', sorted(audit).map(([t, type, rest]) => `type=${type} msg=audit(${(t / 1000).toFixed(3)}:${serial++}): ${rest}`));
 w('fail2ban.log', sorted(f2b).map(([t, l]) => `${f2bt(t)} ${l}`));
+
+// ---------- AIDE (formato 0.18) ----------
+fs.mkdirSync(path.join(OUT, 'aide'), { recursive: true });
+const aideStamp = (t) => { const d = new Date(t), off = -d.getTimezoneOffset(), sg = off >= 0 ? '+' : '-'; return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${sg}${pad(Math.floor(Math.abs(off) / 60))}${pad(Math.abs(off) % 60)}`; };
+const rep = (t, added, removed, changed, details) => {
+  const L = [`Start timestamp: ${aideStamp(t)} (AIDE 0.18.6)`, added.length + removed.length + changed.length ? 'AIDE found differences between database and filesystem!!' : 'AIDE found NO differences between database and filesystem. Looks okay!!', '', 'Summary:', '  Total number of entries:\t35021', `  Added entries:\t\t${added.length}`, `  Removed entries:\t\t${removed.length}`, `  Changed entries:\t\t${changed.length}`, ''];
+  const sect = (n, arr) => arr.length && L.push('---------------------------------------------------', `${n} entries:`, '---------------------------------------------------', '', ...arr, '');
+  sect('Added', added); sect('Removed', removed); sect('Changed', changed);
+  if (details.length) L.push('---------------------------------------------------', 'Detailed information about changes:', '---------------------------------------------------', '', ...details, '');
+  L.push('---------------------------------------------------', 'The attributes of the (uncompressed) database(s):', '---------------------------------------------------', '', '/var/lib/aide/aide.db', '  SHA256    : x7k2Q0sD3Wm9v1Hq8Rz4Yb6Nc5Ta2Lg1Uo3Ie7Pf9Kk=', '', '---------------------------------------------------', `End timestamp: ${aideStamp(t + 79000)} (run time: 1m 19s)`, '');
+  return L;
+};
+const aideLines = [
+  ...rep(now - 50 * H, [], [], [], []),
+  ...rep(now - 26 * H, ['f++++++++++++++++: /usr/local/bin/helper.sh'], [], ['f > ... mc..H..: /usr/bin/apt', 'd =.... mc.. .: /etc'], ['File: /usr/bin/apt', ' Size      : 1392760                          | 1392888', ' Mtime     : 2026-11-20 10:00:00 +0000        | 2026-12-10 03:00:11 +0000', ' SHA256    : AAAA1111=                        | BBBB2222=', '', 'Directory: /etc', ' Mtime     : 2026-12-01 09:00:00 +0000        | 2026-12-10 03:00:11 +0000', '']),
+  ...rep(now - 2 * H, ['f++++++++++++++++: /tmp/.x/payload', 'f++++++++++++++++: /home/backup2/.ssh/authorized_keys', 'f++++++++++++++++: /usr/bin/.sysd'], ['f----------------: /var/log/old.log'], ['f > ... mc.pH..: /etc/passwd', 'f > ... mc..H..: /etc/ssh/sshd_config', 'f   ..P.  .C...: /usr/bin/find', 'f > ... mc..H..: /usr/sbin/sshd'],
+    ['File: /etc/passwd', ' Size      : 2200                             | 2262', ' SHA256    : CCCC3333=                        | DDDD4444=', '', 'File: /etc/ssh/sshd_config', ' Mtime     : 2026-10-01 10:00:00 +0000        | 2026-12-11 01:00:00 +0000', ' SHA256    : EEEE5555=                        | FFFF6666=', '', 'File: /usr/bin/find', ' Perm      : -rwxr-xr-x                       | -rwsr-xr-x', '', 'File: /usr/sbin/sshd', ' SHA256    : 1234AAAA=                        | 5678BBBB=', ''])
+];
+fs.writeFileSync(path.join(OUT, 'aide', 'aide.log'), aideLines.join('\n'));
+
+// ---------- APT (saídas simuladas para APT_FIXTURES) ----------
+fs.mkdirSync(path.join(OUT, 'apt'), { recursive: true });
+const A = (n, t) => fs.writeFileSync(path.join(OUT, 'apt', n + '.txt'), t);
+const sec = 'Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64]', upd = 'Ubuntu:24.04/noble-updates [amd64]';
+const sim = [
+  `Inst openssh-server [1:9.6p1-3ubuntu13.4] (1:9.6p1-3ubuntu13.5 ${sec})`, `Inst openssh-client [1:9.6p1-3ubuntu13.4] (1:9.6p1-3ubuntu13.5 ${sec})`,
+  `Inst sudo [1.9.15p5-3ubuntu5] (1.9.15p5-3ubuntu5.24.04.1 ${sec})`, `Inst libssl3t64 [3.0.13-0ubuntu3.4] (3.0.13-0ubuntu3.5 ${sec})`, `Inst linux-image-6.8.0-50-generic (6.8.0-50.51 ${sec})`,
+  `Inst tzdata [2024a-2ubuntu1] (2024b-0ubuntu0.24.04.1 ${upd})`, `Inst curl [8.5.0-2ubuntu10.5] (8.5.0-2ubuntu10.6 ${upd})`, `Inst python3-pip [24.0+dfsg-1ubuntu1] (24.0+dfsg-1ubuntu1.1 ${upd})`
+];
+A('apt-get-upgrade', ['Reading package lists...', 'Building dependency tree...', 'The following packages have been kept back:', '  ubuntu-drivers-common', 'The following packages will be upgraded:', '  curl openssh-client openssh-server', ...sim, 'Conf openssh-server (1:9.6p1-3ubuntu13.5 Ubuntu:24.04/noble-updates [amd64])'].join('\n'));
+A('apt-get-dist-upgrade', ['Reading package lists...', ...sim, `Inst ubuntu-drivers-common [1:0.9.7.6ubuntu3] (1:0.9.7.6ubuntu3.1 ${upd})`, 'Remv linux-image-6.8.0-31-generic [6.8.0-31.31]'].join('\n'));
+A('apt-get-autoremove', 'Remv linux-headers-6.8.0-31 [6.8.0-31.31]\nRemv libfoo1 [1.0]\n');
+A('apt-mark-showhold', 'nginx\n');
+A('dpkg-query', ['openssh-server\t1:9.6p1-3ubuntu13.4\tii ', 'openssh-client\t1:9.6p1-3ubuntu13.4\tii ', 'sudo\t1.9.15p5-3ubuntu5\tii ', 'libssl3t64\t3.0.13-0ubuntu3.4\tii ', 'fail2ban\t1.0.2-3ubuntu0.1\tii ', 'ufw\t0.36.2-6\tii ', 'auditd\t1:3.1.2-2.1build1\tii ', 'aide\t0.18.6-2build1\tii ', 'libwrap0\t7.6.q-33\tii ', 'bash\t5.2.21-2ubuntu4\tii '].join('\n') + '\n');
+A('dpkg-count', '.\n'.repeat(612));
+A('os-release', 'PRETTY_NAME="Ubuntu 24.04.1 LTS"\nVERSION_ID="24.04"\nVERSION_CODENAME=noble\n');
+A('uname', '6.8.0-48-generic\n');
+fs.writeFileSync(path.join(OUT, 'apt', 'reboot-required'), '*** System restart required ***\n');
+fs.writeFileSync(path.join(OUT, 'apt', 'reboot-required.pkgs'), 'linux-image-6.8.0-50-generic\nlibssl3t64\n');
+A('lists-mtime', String(now - 12 * 86400e3));
+A('20auto-upgrades', 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "0";\n');
+const cl = (pkg, oldv, newv, cves) => `${pkg} (${newv}) noble-security; urgency=medium\n\n  * SECURITY UPDATE: problema de exemplo\n${cves.map((c) => '    - ' + c).join('\n')}\n\n -- Equipe Ubuntu <ubuntu@example.com>  Mon, 01 Dec 2026 10:00:00 +0000\n\n${pkg} (${oldv}) noble; urgency=medium\n\n  * entrada antiga CVE-2020-0001\n`;
+A('changelog-openssh-server', cl('openssh', '1:9.6p1-3ubuntu13.4', '1:9.6p1-3ubuntu13.5', ['CVE-2025-26465', 'CVE-2025-26466']));
+A('changelog-openssh-client', cl('openssh', '1:9.6p1-3ubuntu13.4', '1:9.6p1-3ubuntu13.5', ['CVE-2025-26465', 'CVE-2025-26466']));
+A('changelog-sudo', cl('sudo', '1.9.15p5-3ubuntu5', '1.9.15p5-3ubuntu5.24.04.1', ['CVE-2025-32463']));
+A('changelog-libssl3t64', cl('openssl', '3.0.13-0ubuntu3.4', '3.0.13-0ubuntu3.5', ['CVE-2024-13176']));
+
 console.log('Logs de exemplo gerados em', OUT);

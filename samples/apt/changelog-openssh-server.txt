@@ -1,0 +1,11 @@
+openssh (1:9.6p1-3ubuntu13.5) noble-security; urgency=medium
+
+  * SECURITY UPDATE: problema de exemplo
+    - CVE-2025-26465
+    - CVE-2025-26466
+
+ -- Equipe Ubuntu <ubuntu@example.com>  Mon, 01 Dec 2026 10:00:00 +0000
+
+openssh (1:9.6p1-3ubuntu13.4) noble; urgency=medium
+
+  * entrada antiga CVE-2020-0001

@@ -14,6 +14,8 @@ const auth = require('./lib/auth');
 const logs = require('./lib/logs');
 const analysis = require('./lib/analysis');
 const cve = require('./lib/cve');
+const apt = require('./lib/apt');
+const PKG = require('./package.json');
 const { registry, meta: parsersMeta } = require('./lib/parsers');
 
 const HOST = process.env.HOST || '0.0.0.0';
@@ -92,6 +94,8 @@ async function api(req, res, u, p) {
 
   if (m !== 'GET' && req.headers['x-requested-with'] !== 'ula') return fail(res, 403, 'Cabeçalho X-Requested-With ausente');
 
+  if (p === '/api/about') return json(res, 200, { name: 'Ubuntu Log Auditor', version: PKG.version, author: 'Robson Vaamonde', project: 'Bora para Prática', purpose: 'Uso didático/acadêmico' });
+
   if (p === '/api/login' && m === 'POST') {
     const b = await readJson(req);
     const r = auth.login(b.username, b.password, req.socket.remoteAddress);
@@ -133,7 +137,13 @@ async function api(req, res, u, p) {
     return uploadTo(req, res, id);
   }
   if (p === '/api/status') return json(res, 200, logs.status(cfg));
-  if (p === '/api/versions') return json(res, 200, logs.versions(cfg));
+  if (p === '/api/versions') return json(res, 200, [...apt.versions(), ...logs.versions(cfg)]);
+  if (p === '/api/apt' && m === 'GET') {
+    const g = apt.get();
+    if (!g.snapshot && !g.job.running && sp.get('auto') === '1') apt.start();
+    return json(res, 200, apt.get());
+  }
+  if (p === '/api/apt/refresh' && m === 'POST') { apt.start(); return json(res, 202, apt.get()); }
 
   if (p === '/api/stats' || p === '/api/events') {
     const source = sp.get('source') || 'all';
@@ -141,7 +151,11 @@ async function api(req, res, u, p) {
     if (!all) return fail(res, 404, 'Fonte desconhecida');
     const f = analysis.parseFilter(sp);
     const ev = analysis.filterEvents(all, f);
-    if (p === '/api/stats') return json(res, 200, analysis.stats(ev, cfg.thresholds, store.getCveRules()));
+    if (p === '/api/stats') {
+      const st = analysis.stats(ev, cfg.thresholds, store.getCveRules());
+      if (source === 'all') st.aptFindings = apt.findingsCached();
+      return json(res, 200, st);
+    }
     const limit = Math.min(500, Math.max(1, parseInt(sp.get('limit') || '100', 10)));
     const offset = Math.max(0, parseInt(sp.get('offset') || '0', 10));
     const asc = sp.get('order') === 'asc';

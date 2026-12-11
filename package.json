@@ -1,14 +1,16 @@
 {
   "name": "ubuntu-log-auditor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Consolidação e auditoria de logs de segurança do Ubuntu Server (UFW, OpenSSH, TCP-Wrappers, Auditd, Fail2Ban) - sem banco de dados, sem dependências.",
   "main": "server.js",
   "private": true,
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node server.js",
     "samples": "node tools/gen-samples.js",
-    "demo": "node tools/gen-samples.js && DATA_DIR=./data-demo LOG_ROOT=./samples node server.js"
+    "demo": "node tools/gen-samples.js && DATA_DIR=./data-demo LOG_ROOT=./samples APT_FIXTURES=./samples/apt node server.js"
   },
   "license": "MIT"
 }

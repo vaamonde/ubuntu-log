@@ -1,0 +1,10 @@
+openssh-server	1:9.6p1-3ubuntu13.4	ii 
+openssh-client	1:9.6p1-3ubuntu13.4	ii 
+sudo	1.9.15p5-3ubuntu5	ii 
+libssl3t64	3.0.13-0ubuntu3.4	ii 
+fail2ban	1.0.2-3ubuntu0.1	ii 
+ufw	0.36.2-6	ii 
+auditd	1:3.1.2-2.1build1	ii 
+aide	0.18.6-2build1	ii 
+libwrap0	7.6.q-33	ii 
+bash	5.2.21-2ubuntu4	ii 

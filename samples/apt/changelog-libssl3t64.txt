@@ -1,0 +1,10 @@
+openssl (3.0.13-0ubuntu3.5) noble-security; urgency=medium
+
+  * SECURITY UPDATE: problema de exemplo
+    - CVE-2024-13176
+
+ -- Equipe Ubuntu <ubuntu@example.com>  Mon, 01 Dec 2026 10:00:00 +0000
+
+openssl (3.0.13-0ubuntu3.4) noble; urgency=medium
+
+  * entrada antiga CVE-2020-0001

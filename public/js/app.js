@@ -19,7 +19,8 @@
     fw_block: 'Firewall · bloqueio', fw_allow: 'Firewall · permitido', fw_audit: 'Firewall · auditoria', fw_other: 'Firewall · outro',
     tcpw_deny: 'TCP-Wrappers · negado', tcpw_allow: 'TCP-Wrappers · permitido',
     f2b_ban: 'Fail2Ban · ban', f2b_unban: 'Fail2Ban · unban', f2b_found: 'Fail2Ban · falha detectada', f2b_restore: 'Fail2Ban · ban restaurado', f2b_already: 'Fail2Ban · já banido', f2b_other: 'Fail2Ban · outro',
-    sys_alert: 'Sistema · alerta', other: 'Outros'
+    sys_alert: 'Sistema · alerta', other: 'Outros',
+    aide_report: 'AIDE · relatório', aide_added: 'AIDE · adicionado', aide_removed: 'AIDE · removido', aide_changed: 'AIDE · alterado', aide_error: 'AIDE · erro'
   };
   const catLabel = (c) => CAT[c] || (c.startsWith('audit_') ? 'Audit · ' + c.slice(6).toUpperCase() : c);
 
@@ -43,10 +44,13 @@
   const isPrivate = (ip) => /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|::1$|f[cd][0-9a-f]{2}:|fe80:)/i.test(ip);
 
   // ---------- estado ----------
-  const S = { me: null, cfg: null, parsers: {}, status: [], filters: {}, catOpts: {}, page: {}, timer: null, rows: [], view: null };
+  const S = { about: null, apt: null, me: null, cfg: null, parsers: {}, status: [], filters: {}, catOpts: {}, page: {}, timer: null, rows: [], view: null };
   const defFilter = () => ({ range: '7d', sev: [], cat: '', q: '', ip: '', user: '', port: '', from: '', to: '' });
   const getF = (k) => (S.filters[k] = S.filters[k] || defFilter());
   const logName = (id) => { const l = S.cfg.logs.find((x) => x.id === id); return l ? l.name : id; };
+
+  const PKGKW = { 'openssh-server': 'openssh', 'openssh-client': 'openssh', libssl3t64: 'openssl', libssl3: 'openssl', 'policykit-1': 'polkit', polkitd: 'polkit', auditd: 'auditd', libwrap0: 'tcp_wrappers', tcpd: 'tcp_wrappers', 'aide-common': 'aide', libc6: 'glibc', 'ubuntu-pro-client': 'ubuntu pro', 'ubuntu-advantage-tools': 'ubuntu pro' };
+  const cveQuery = (name, version) => `${PKGKW[name] || name} ${String(version || '').replace(/^\d+:/, '').split(/[-+~]/)[0]}`.trim();
 
   // ---------- gráficos (SVG sem bibliotecas) ----------
   function timelineSvg(tl) {
@@ -102,11 +106,13 @@
   function findingCard(f) {
     const chips = (f.ips || []).map((x) => `<button class="chip" data-f="ip" data-v="${esc(x.ip)}" title="Filtrar por este valor">${esc(x.ip)}<b>${fmtN(x.count)}</b></button>`).join('');
     const users = (f.users || []).map((u) => `<button class="chip" data-f="user" data-v="${esc(u)}">${esc(u)}</button>`).join('');
+    const items = (f.items || []).map((x) => (f.itemKind === 'pkg' ? `<a class="chip" href="#/apt?q=${encodeURIComponent(x.label)}">${esc(x.label)}${x.count ? '<b>' + fmtN(x.count) + ' CVE</b>' : ''}</a>` : `<button class="chip" data-f="q" data-v="${esc(/\s/.test(x.label) ? '"' + x.label + '"' : x.label)}" title="Filtrar eventos por este caminho">${esc(x.label)}<b>${fmtN(x.count)}</b></button>`)).join('');
+    const cveChips = (f.cveIds || []).map((id) => `<a class="chip" href="#/cve?q=${encodeURIComponent(id)}">${esc(id)}</a>`).join('');
     const kw = (f.cve.keywords || []).map((k) => `<a href="#/cve?q=${encodeURIComponent(k)}">buscar “${esc(k)}”</a>`).join(' · ');
     const ids = (f.cve.ids || []).map((id) => `<a href="#/cve?q=${encodeURIComponent(id)}">${esc(id)}</a> (${idLinks(id).map(([n, u]) => ext(u, n)).join(', ')})`).join('<br>');
     const cveBox = kw || ids || f.cve.note ? `<div class="cvebox"><b>Pistas de CVE/vulnerabilidade</b> (indicativas, não comprovam exposição)${kw ? '<div>' + kw + '</div>' : ''}${ids ? '<div>' + ids + '</div>' : ''}${f.cve.note ? '<div class="muted">' + esc(f.cve.note) + '</div>' : ''}</div>` : '';
     return `<article class="finding f-${esc(f.sev)}"><header>${sevBadge(f.sev)}<h4>${esc(f.title)}</h4><span class="muted small">${fmtN(f.count)} evento(s)${f.first ? ' · ' + esc(fmtT(f.first)) + ' → ' + esc(fmtT(f.last)) : ''}</span></header>
-      <p>${esc(f.desc)}</p>${chips ? `<div class="chips" aria-label="IPs">${chips}</div>` : ''}${users ? `<div class="chips" aria-label="Usuários">${users}</div>` : ''}
+      <p>${esc(f.desc)}</p>${chips ? `<div class="chips" aria-label="IPs">${chips}</div>` : ''}${users ? `<div class="chips" aria-label="Usuários">${users}</div>` : ''}${items ? `<div class="chips" aria-label="Itens">${items}</div>` : ''}${cveChips ? `<div class="chips" aria-label="CVEs citadas nos changelogs"><span class="muted small">CVEs citadas:</span>${cveChips}</div>` : ''}
       ${f.rec && f.rec.length ? `<details><summary>O que fazer</summary><ul>${f.rec.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></details>` : ''}${cveBox}</article>`;
   }
 
@@ -137,11 +143,11 @@
     const logs = S.cfg.logs;
     const a = (href, label, key, dot) => `<a href="${href}" class="${active === key ? 'active' : ''}">${dot || ''}${esc(label)}</a>`;
     const dotFor = (l) => { const s = S.status.find((x) => x.id === l.id); if (!l.enabled) return '<span class="dot off" title="Desativado"></span>'; if (!s || !s.ok) return '<span class="dot err" title="Erro de leitura"></span>'; return '<span class="dot ok" title="Lido com sucesso"></span>'; };
-    $('#side').innerHTML = `<div class="brand">Ubuntu Log Auditor<small>segurança · auditoria · CVE</small></div>
-      <nav class="nav">${a('#/dashboard', 'Dashboard consolidado', 'dashboard')}${a('#/findings', 'Achados de segurança', 'findings')}${a('#/cve', 'CVE / Vulnerabilidades', 'cve')}
+    $('#side').innerHTML = `<div class="brand">Ubuntu Log Auditor<small>segurança · auditoria · CVE${S.about ? ' · v' + esc(S.about.version) : ''}</small></div>
+      <nav class="nav">${a('#/dashboard', 'Dashboard consolidado', 'dashboard')}${a('#/findings', 'Achados de segurança', 'findings')}${a('#/apt', 'Atualizações (APT)', 'apt')}${a('#/cve', 'CVE / Vulnerabilidades', 'cve')}
       <div class="nav-h">Logs</div>${logs.map((l) => a('#/log/' + encodeURIComponent(l.id), l.name, 'log/' + l.id, dotFor(l))).join('')}
       <div class="nav-h">Sistema</div>${a('#/settings', 'Configurações', 'settings')}</nav>
-      <div class="side-foot"><span>${esc(S.me.username)}</span><button data-act="logout">Sair</button></div>`;
+      <div class="side-foot"><span>${esc(S.me.username)}${S.about ? `<br><span class="muted small">Bora para Prática</span>` : ''}</span><button data-act="logout">Sair</button></div>`;
   }
   async function refreshStatus() { try { S.status = await api('/api/status'); } catch (e) { /* ignora */ } }
 
@@ -157,6 +163,7 @@
       if (parts[0] === 'dashboard') await viewData('all');
       else if (parts[0] === 'log') await viewData(decodeURIComponent(parts[1] || ''));
       else if (parts[0] === 'findings') await viewFindings();
+      else if (parts[0] === 'apt') await viewApt(query.get('q') || '');
       else if (parts[0] === 'cve') await viewCve(query.get('q') || '');
       else if (parts[0] === 'settings') await viewSettings();
       else main.innerHTML = '<p>Página não encontrada.</p>';
@@ -164,6 +171,9 @@
     window.scrollTo(0, 0); main.focus({ preventScroll: true });
   }
   const pwBanner = () => (S.me.mustChange ? '<div class="banner warn" role="alert"><b>Senha padrão em uso.</b> Troque a senha de <code>admin</code> em <a href="#/settings">Configurações → Conta</a>.</div>' : '');
+
+  const SEVRANK = { critical: 4, high: 3, medium: 2, low: 1, info: 0 };
+  const mergeFindings = (a, b) => [...a, ...b].sort((x, y) => SEVRANK[y.sev] - SEVRANK[x.sev] || y.count - x.count);
 
   // ---------- view: dados (dashboard e logs) ----------
   const isAll = (k) => k === 'all';
@@ -247,6 +257,7 @@
     }
     const kpi = (v, l) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`;
     const sources = isAll(key) ? `<div class="card"><h2>Fontes</h2><div class="grid g4">${S.cfg.logs.filter((l) => l.enabled).map((l) => { const c = stats.sources.find((s) => s.key === l.id), st = S.status.find((s) => s.id === l.id); return `<a class="card src-card" href="#/log/${encodeURIComponent(l.id)}"><b>${esc(l.name)}</b><span class="v" style="font-size:20px">${fmtN(c ? c.count : 0)}</span><span class="small ${st && st.ok ? 'muted' : 's-high'}">${st && st.ok ? 'eventos no filtro' : '⚠ ' + esc(st && st.error ? st.error.code : 'sem leitura')}${c && c.bad ? ' · ' + fmtN(c.bad) + ' média/alta' : ''}</span></a>`; }).join('')}</div></div>` : '';
+    if (isAll(key) && stats.aptFindings && stats.aptFindings.length) stats.findings = mergeFindings(stats.aptFindings, stats.findings);
     const findingsHtml = stats.findings.length ? `<div class="card"><h2>Achados de segurança (${stats.findings.length})</h2><p class="small muted">Detecções automáticas sobre os eventos filtrados. Limiares ajustáveis em Configurações.</p>${stats.findings.slice(0, isAll(key) ? 6 : 50).map(findingCard).join('')}${isAll(key) && stats.findings.length > 6 ? '<p><a href="#/findings">Ver todos os achados →</a></p>' : ''}</div>` : '<div class="card"><h2>Achados de segurança</h2><p class="muted">Nenhum achado automático para este filtro.</p></div>';
     const sevRows = SEVS.slice().reverse().map((s) => ({ key: s, count: stats.sev[s] || 0 })).filter((r) => r.count);
     const total = evs.total, from = total ? page * PS + 1 : 0, to = Math.min(total, (page + 1) * PS);
@@ -257,6 +268,7 @@
       <div class="muted small" style="margin:-6px 0 12px">Período dos dados: ${esc(fmtT(stats.first))} → ${esc(fmtT(stats.last))}</div>
       <div class="grid g2"><div class="card"><h2>Eventos ao longo do tempo</h2>${timelineSvg(stats.timeline)}</div><div class="card"><h2>Por severidade</h2>${barList(sevRows, { label: (k) => SEV[k], sevColor: true })}<p class="small muted">Info = rotina · Baixa = falha isolada · Média = ação a revisar · Alta = indício forte.</p></div></div>
       <div class="grid g4"><div class="card"><h2>Top IPs</h2>${barList(stats.ips, { f: 'ip', bad: true })}</div><div class="card"><h2>Top usuários</h2>${barList(stats.users, { f: 'user', bad: true })}</div><div class="card"><h2>Top portas</h2>${barList(stats.ports, { f: 'port', value: (k) => k.split('/').pop() })}</div><div class="card"><h2>Categorias</h2>${barList(stats.categories.slice(0, 10), { f: 'cat', label: catLabel })}</div></div>
+      ${stats.paths && stats.paths.length ? `<div class="card"><h2>Diretórios mais afetados</h2>${barList(stats.paths, { f: 'q', bad: true })}</div>` : ''}
       ${findingsHtml}
       <div class="card"><h2>Eventos (mais recentes primeiro)</h2><div class="tablewrap"><table><thead><tr><th>Data/hora</th>${showSrc ? '<th>Fonte</th>' : ''}<th>Sev.</th><th>Categoria</th><th>IP</th><th>Usuário</th><th>Porta</th><th>Mensagem</th></tr></thead><tbody>
         ${evs.rows.map((e, i) => `<tr class="ev" data-i="${i}" tabindex="0"><td class="nowrap">${esc(fmtT(e.t))}</td>${showSrc ? `<td>${esc(logName(e.src))}</td>` : ''}<td>${sevBadge(e.sev)}</td><td>${esc(catLabel(e.cat))}</td><td class="mono">${esc(e.ip)}</td><td>${esc(e.user)}</td><td>${esc(e.dport || e.sport || '')}</td><td class="msg">${esc(e.msg)}</td></tr>`).join('')}</tbody></table></div>
@@ -272,10 +284,59 @@
       <div class="banner info small">Os achados são <b>indícios</b> para investigação (limiares em Configurações). As “pistas de CVE” relacionam o padrão a componentes/vulnerabilidades conhecidos; os logs <b>não provam</b> que o sistema está vulnerável — confirme versões instaladas e correções do Ubuntu na página CVE.</div><div id="fbody"><p class="muted">Analisando…</p></div>`;
     const load = async () => {
       const s = await api('/api/stats?source=all&range=' + encodeURIComponent(getF('findings').range));
-      $('#fbody').innerHTML = s.findings.length ? s.findings.map(findingCard).join('') : '<div class="card empty">Nenhum achado no período.</div>';
+      const all = mergeFindings(s.aptFindings || [], s.findings);
+      $('#fbody').innerHTML = all.length ? all.map(findingCard).join('') : '<div class="card empty">Nenhum achado no período.</div>';
     };
     $('#ff').addEventListener('input', (e) => { getF('findings').range = e.target.value; load(); });
     await load();
+  }
+
+
+  // ---------- view: APT ----------
+  let aptQ = '', aptSecOnly = false;
+  async function viewApt(q0) {
+    aptQ = q0 || '';
+    $('#main').innerHTML = `${pwBanner()}<p class="muted">Consultando o estado do APT…</p>`;
+    S.apt = await api('/api/apt?auto=1');
+    aptRender(); aptPoll();
+  }
+  function aptPoll() {
+    clearInterval(S.timer);
+    if (!S.apt || !S.apt.job.running) return;
+    S.timer = setInterval(async () => {
+      try { S.apt = await api('/api/apt'); } catch (e) { return; }
+      if (!$('#apt-root')) { clearInterval(S.timer); return; }
+      if (!S.apt.job.running) { clearInterval(S.timer); aptRender(); } else { const st = $('#apt-step'); if (st) st.textContent = S.apt.job.step; }
+    }, 2000);
+  }
+  const AGE = (t) => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? 'agora' : m < 60 ? m + ' min' : m < 2880 ? Math.floor(m / 60) + ' h' : Math.floor(m / 1440) + ' dias'; };
+  function aptRender() {
+    const { snapshot: sn, job } = S.apt, main = $('#main');
+    const cmds = [['sudo apt update', 'Atualiza as listas de pacotes (necessário antes de tudo).'], ['apt list --upgradable', 'Lista o que pode ser atualizado.'], ['apt-get -s upgrade', 'Simula a atualização (é o que este painel usa; não altera nada).'], ['sudo apt upgrade', 'Instala as atualizações sem remover pacotes.'], ['sudo apt full-upgrade', 'Instala atualizações permitindo novas dependências/remoções (kernel, pacotes retidos).'], ['sudo unattended-upgrade -d', 'Aplica agora as atualizações de segurança automáticas.'], ['apt changelog openssh-server', 'Mostra as CVEs corrigidas no pacote candidato.'], ['apt policy openssh-server', 'Mostra versão instalada, candidata e repositórios.'], ['apt-mark showhold', 'Lista pacotes retidos.'], ['sudo apt autoremove --purge', 'Remove dependências órfãs e kernels antigos.'], ['pro security-status', 'Resumo de segurança do Ubuntu Pro/ESM.'], ['sudo needrestart -r l', 'Lista serviços que precisam reiniciar após atualizar bibliotecas.']];
+    const head = `${pwBanner()}<div id="apt-root" class="view-head"><div><h1>Atualizações do sistema (APT)</h1><div class="muted small">Simulação somente leitura (apt-get -s): nada é instalado. Pacotes de segurança, CVEs do changelog, reinício pendente e idade das listas.</div></div>
+      <div class="actions">${job.running ? `<span class="muted" id="apt-step" aria-live="polite">${esc(job.step || 'Coletando…')}</span>` : ''}<button class="primary" data-act="apt-refresh" ${job.running ? 'disabled' : ''}>${job.running ? 'Analisando…' : 'Atualizar análise'}</button></div></div>`;
+    const cmdHtml = `<details class="card"><summary>Comandos APT úteis (copie e execute no servidor)</summary><div style="margin-top:8px">${cmds.map(([c, d]) => `<div class="codebox"><code>${esc(c)}</code><button type="button" data-copy="${esc(c)}">Copiar</button></div><div class="small muted" style="margin:-2px 0 6px 4px">${esc(d)}</div>`).join('')}</div></details>`;
+    if (!sn) { main.innerHTML = head + (job.error ? `<div class="banner err">${esc(job.error)}</div>` : '<div class="card"><p class="muted">Coletando dados do APT pela primeira vez…</p></div>') + cmdHtml; return; }
+    const sec = sn.upgradable.filter((x) => x.security), cves = new Set(sec.flatMap((x) => x.cves || []));
+    const kpi = (v, l, c) => `<div class="card kpi"><div class="v ${c || ''}">${v}</div><div class="l">${l}</div></div>`;
+    const stale = sn.lists.ageDays == null || sn.lists.ageDays > 7;
+    let rows = sn.upgradable.filter((x) => (!aptSecOnly || x.security) && (!aptQ || (x.pkg + ' ' + (x.cves || []).join(' ')).toLowerCase().includes(aptQ.toLowerCase())));
+    const tag = (x) => (x.esm ? '<span class="badge s-high">ESM</span>' : x.security ? '<span class="badge s-high">Segurança</span>' : x.keptBack ? '<span class="badge s-medium">Retido (full-upgrade)</span>' : x.isNew ? '<span class="badge s-low">Novo</span>' : '<span class="badge s-info">Comum</span>');
+    const table = `<div class="card"><h2>Pacotes com atualização pendente (${fmtN(sn.upgradable.length)})</h2>
+      <div class="filters" style="border:0;padding:0;margin-bottom:8px"><label class="grow">Buscar pacote ou CVE<input id="apt-q" value="${esc(aptQ)}" placeholder="openssh, CVE-2025-…"></label><label class="chk"><input type="checkbox" id="apt-sec" ${aptSecOnly ? 'checked' : ''}> Somente segurança</label></div>
+      <div class="tablewrap"><table><thead><tr><th>Pacote</th><th>Instalada</th><th>Candidata</th><th>Tipo</th><th>Origem</th><th>CVEs (changelog)</th></tr></thead><tbody>${rows.map((x) => `<tr><td><b>${esc(x.pkg)}</b></td><td class="mono small">${esc(x.from || '—')}</td><td class="mono small">${esc(x.to)}</td><td>${tag(x)}</td><td class="small">${esc(x.origins.join(', '))}</td><td>${(x.cves || []).length ? x.cves.map((c) => `<a class="chip" href="#/cve?q=${encodeURIComponent(c)}">${esc(c)}</a>`).join(' ') : `<span class="muted small">${x.security ? (x.isNew ? 'pacote novo' : esc(x.cveSource || 'n/d')) : '—'}</span>`}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Nenhum pacote para o filtro.</td></tr>'}</tbody></table></div>
+      ${sn.removals.length ? `<p class="small muted">O full-upgrade removeria: ${sn.removals.map((r) => esc(r.pkg)).join(', ')}.</p>` : ''}</div>`;
+    const keys = `<div class="card"><h2>Versões instaladas de componentes de segurança</h2><p class="small muted">Use “Buscar CVEs” e confirme no Ubuntu CVE Tracker: o Ubuntu aplica correções (backports) sem mudar o número upstream.</p><div class="tablewrap"><table><thead><tr><th>Pacote</th><th>Versão (dpkg)</th><th></th></tr></thead><tbody>${sn.keyPackages.map((k) => `<tr><td>${esc(k.pkg)}</td><td class="mono">${esc(k.version)}</td><td><button data-q="${esc(cveQuery(k.pkg, k.version))}">Buscar CVEs</button> ${ext('https://ubuntu.com/security/cves?package=' + encodeURIComponent(k.pkg), 'Ubuntu CVE Tracker')}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">Nenhum pacote-chave encontrado.</td></tr>'}</tbody></table></div></div>`;
+    const sys = `<div class="card"><h2>Sistema</h2><dl class="kv"><dt>Sistema</dt><dd>${esc(sn.os.name)} (${esc(sn.os.codename)})</dd><dt>Kernel em uso</dt><dd class="mono">${esc(sn.os.kernel)}</dd><dt>Pacotes instalados</dt><dd>${fmtN(sn.installedCount || 0)}</dd><dt>Último apt update</dt><dd>${sn.lists.lastUpdate ? esc(fmtT(sn.lists.lastUpdate)) + ' (' + AGE(sn.lists.lastUpdate) + ')' : 'desconhecido'}</dd><dt>Atualização automática</dt><dd>${sn.unattended.upgrade ? 'ativa (unattended-upgrades)' : 'desativada'}${sn.unattended.lastRun ? ' · última execução ' + esc(fmtT(sn.unattended.lastRun)) : ''}</dd><dt>Reinício pendente</dt><dd>${sn.reboot.required ? 'SIM' + (sn.reboot.pkgs.length ? ' — ' + esc(sn.reboot.pkgs.join(', ')) : '') : 'não'}</dd></dl>${sn.pro ? `<details><summary>pro security-status</summary><pre class="small">${esc(sn.pro)}</pre></details>` : ''}</div>`;
+    main.innerHTML = head
+      + (job.error ? `<div class="banner err">${esc(job.error)}</div>` : '')
+      + (sn.errors.length ? `<div class="banner warn"><b>Avisos da coleta:</b><ul>${sn.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>` : '')
+      + `<div class="muted small" style="margin-bottom:10px">Coleta realizada há ${AGE(sn.t)} (${esc(fmtT(sn.t))}) em ${esc(sn.os.host)}. Para atualizar a análise clique em “Atualizar análise”.</div>
+      <div class="kpis">${kpi(fmtN(sn.upgradable.length), 'atualizáveis')}${kpi(fmtN(sec.length), 'de segurança', sec.length ? 's-high' : '')}${kpi(fmtN(cves.size), 'CVEs nos changelogs')}${kpi(fmtN(sn.held.length + sn.kept.length), 'retidos')}${kpi(fmtN(sn.autoremove), 'autoremove')}${kpi(sn.reboot.required ? 'Sim' : 'Não', 'reinício pendente', sn.reboot.required ? 's-medium' : '')}${kpi(sn.lists.ageDays == null ? '?' : sn.lists.ageDays + ' d', 'idade das listas', stale ? 's-medium' : '')}</div>
+      <div class="card"><h2>Achados de segurança — atualizações (${sn.findings.length})</h2>${sn.findings.length ? sn.findings.map(findingCard).join('') : '<p class="muted">Sistema em dia: nenhuma pendência encontrada.</p>'}</div>`
+      + table + keys + sys + cmdHtml;
+    const q = $('#apt-q'); if (q) q.addEventListener('input', (e) => { aptQ = e.target.value; clearTimeout(debounce); debounce = setTimeout(() => { const pos = e.target.selectionStart; aptRender(); const n = $('#apt-q'); n.focus(); n.setSelectionRange(pos, pos); }, 300); });
+    const sc = $('#apt-sec'); if (sc) sc.addEventListener('change', (e) => { aptSecOnly = e.target.checked; aptRender(); });
   }
 
   // ---------- view: CVE ----------
@@ -285,12 +346,12 @@
     const comps = rules.components.map((c) => `<div class="card"><h3>${esc(c.name)}</h3><p class="small muted">Verificar versão: <code>${esc(c.check)}</code></p>
       ${c.known.length ? `<ul class="small">${c.known.map((k) => `<li><a href="#/cve?q=${encodeURIComponent(k.id)}">${esc(k.id)}</a> — ${esc(k.title)}</li>`).join('')}</ul>` : '<p class="small muted">Sem CVEs de referência cadastradas; use a busca.</p>'}
       <button data-q="${esc(c.keyword)}">Buscar “${esc(c.keyword)}” online</button></div>`).join('');
-    const verRows = vers.length ? `<table><thead><tr><th>Componente</th><th>Versão (vista no log)</th><th>Fonte</th><th></th></tr></thead><tbody>${vers.map((v) => `<tr><td>${esc(v.component)}</td><td class="mono">${esc(v.version)}</td><td>${esc(logName(v.source))}</td><td><button data-q="${esc(v.component + ' ' + v.version.split(/[\s-]/)[0])}">Buscar CVEs</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted small">Nenhuma versão detectada nos logs (normal: logs raramente trazem versões). Use os comandos acima e informe na busca, ex.: <code>openssh 9.6</code>.</p>';
+    const verRows = vers.length ? `<table><thead><tr><th>Componente / pacote</th><th>Versão</th><th>Fonte</th><th></th></tr></thead><tbody>${vers.map((v) => `<tr><td>${esc(v.component)}</td><td class="mono">${esc(v.version)}</td><td>${v.source === 'apt' ? 'APT/dpkg (instalado)' : esc(logName(v.source))}</td><td><button data-q="${esc(cveQuery(v.component, v.version))}">Buscar CVEs</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted small">Nenhuma versão detectada nos logs (normal: logs raramente trazem versões). Use os comandos acima e informe na busca, ex.: <code>openssh 9.6</code>.</p>';
     main.innerHTML = `${pwBanner()}<div class="view-head"><div><h1>CVE / Vulnerabilidades</h1><div class="muted small">Consulta online (NVD + CISA KEV) e atalhos para CVE.org, Ubuntu CVE Tracker e outros</div></div></div>
       <div class="banner info small">${esc(rules.note)}</div>
       <form class="filters" id="cvef"><label class="grow">Palavra-chave ou ID (ex.: <i>openssh 9.6</i>, <i>sudo</i>, <i>CVE-2024-6387</i>)<input name="q" value="${esc(q0)}" minlength="2" required></label><button class="primary" type="submit">Buscar</button></form>
       <div id="cve-res"></div>
-      <div class="card"><h2>Versões detectadas nos logs</h2>${verRows}</div>
+      <div class="card"><h2>Versões instaladas (dpkg) e vistas nos logs</h2>${verRows}</div>
       <h2 style="margin:18px 0 8px">Componentes monitorados</h2><div class="grid g3">${comps}</div>
       <div class="card"><h2>Sistemas externos</h2><ul><li>${ext('https://www.cve.org/', 'CVE.org')} — registro oficial de CVEs (CVE Program)</li><li>${ext('https://nvd.nist.gov/', 'NVD (NIST)')} — pontuação CVSS, produtos afetados</li><li>${ext('https://ubuntu.com/security/cves', 'Ubuntu CVE Tracker')} — status por release do Ubuntu (considera backports; é a fonte mais precisa para o seu servidor)</li><li>${ext('https://www.cisa.gov/known-exploited-vulnerabilities-catalog', 'CISA KEV')} — vulnerabilidades exploradas ativamente</li><li>${ext('https://www.exploit-db.com/', 'Exploit-DB')} — provas de conceito públicas</li></ul>
       <p class="small muted">No servidor: <code>pro security-status</code> (Ubuntu Pro), <code>apt list --upgradable</code> e <code>apt changelog &lt;pacote&gt;</code> mostram se a correção já foi aplicada.</p></div>`;
@@ -359,12 +420,13 @@
     const fb = t.closest('[data-f]');
     if (fb) { applyFilter(fb.dataset.f, fb.dataset.v); return; }
     const row = t.closest('tr.ev'); if (row) { eventModal(S.rows[+row.dataset.i]); return; }
-    const q = t.closest('[data-q]'); if (q) { cveSearch(q.dataset.q); return; }
+    const q = t.closest('[data-q]'); if (q) { if ($('#cve-res')) cveSearch(q.dataset.q); else location.hash = '#/cve?q=' + encodeURIComponent(q.dataset.q); return; }
     const cp = t.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); toast('Copiado.'); } catch (x) { toast('Selecione e copie manualmente.', true); } return; }
     const a = t.closest('[data-act]'); if (!a) return;
     const act = a.dataset.act, key = S.view === 'dashboard' ? 'all' : (S.view || '').replace(/^log\//, '');
     if (act === 'logout') { await api('/api/logout', { json: {} }).catch(() => {}); location.href = '/login.html'; }
     else if (act === 'reload') loadBody(key);
+    else if (act === 'apt-refresh') { try { S.apt = await api('/api/apt/refresh', { json: {} }); aptRender(); aptPoll(); } catch (ex) { toast(ex.message, true); } }
     else if (act === 'clear-filters') { S.filters[key] = defFilter(); S.page[key] = 0; viewData(key); }
     else if (act === 'prev') { S.page[key]--; loadBody(key); }
     else if (act === 'next') { S.page[key]++; loadBody(key); }
@@ -408,8 +470,8 @@
   // ---------- início ----------
   (async function init() {
     try {
-      const [me, cfg, parsers] = await Promise.all([api('/api/me'), api('/api/config'), api('/api/parsers')]);
-      S.me = me; S.cfg = cfg; S.parsers = Object.fromEntries(parsers.map((p) => [p.id, p]));
+      const [me, cfg, parsers, about] = await Promise.all([api('/api/me'), api('/api/config'), api('/api/parsers'), api('/api/about')]);
+      S.about = about; S.me = me; S.cfg = cfg; S.parsers = Object.fromEntries(parsers.map((p) => [p.id, p]));
       await router();
     } catch (e) { $('#main').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
   })();

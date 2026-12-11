@@ -1,0 +1,124 @@
+Start timestamp: 2026-12-09 06:44:10 -0300 (AIDE 0.18.6)
+AIDE found NO differences between database and filesystem. Looks okay!!
+
+Summary:
+  Total number of entries:	35021
+  Added entries:		0
+  Removed entries:		0
+  Changed entries:		0
+
+---------------------------------------------------
+The attributes of the (uncompressed) database(s):
+---------------------------------------------------
+
+/var/lib/aide/aide.db
+  SHA256    : x7k2Q0sD3Wm9v1Hq8Rz4Yb6Nc5Ta2Lg1Uo3Ie7Pf9Kk=
+
+---------------------------------------------------
+End timestamp: 2026-12-09 06:45:29 -0300 (run time: 1m 19s)
+
+Start timestamp: 2026-12-10 06:44:10 -0300 (AIDE 0.18.6)
+AIDE found differences between database and filesystem!!
+
+Summary:
+  Total number of entries:	35021
+  Added entries:		1
+  Removed entries:		0
+  Changed entries:		2
+
+---------------------------------------------------
+Added entries:
+---------------------------------------------------
+
+f++++++++++++++++: /usr/local/bin/helper.sh
+
+---------------------------------------------------
+Changed entries:
+---------------------------------------------------
+
+f > ... mc..H..: /usr/bin/apt
+d =.... mc.. .: /etc
+
+---------------------------------------------------
+Detailed information about changes:
+---------------------------------------------------
+
+File: /usr/bin/apt
+ Size      : 1392760                          | 1392888
+ Mtime     : 2026-11-20 10:00:00 +0000        | 2026-12-10 03:00:11 +0000
+ SHA256    : AAAA1111=                        | BBBB2222=
+
+Directory: /etc
+ Mtime     : 2026-12-01 09:00:00 +0000        | 2026-12-10 03:00:11 +0000
+
+
+---------------------------------------------------
+The attributes of the (uncompressed) database(s):
+---------------------------------------------------
+
+/var/lib/aide/aide.db
+  SHA256    : x7k2Q0sD3Wm9v1Hq8Rz4Yb6Nc5Ta2Lg1Uo3Ie7Pf9Kk=
+
+---------------------------------------------------
+End timestamp: 2026-12-10 06:45:29 -0300 (run time: 1m 19s)
+
+Start timestamp: 2026-12-11 06:44:10 -0300 (AIDE 0.18.6)
+AIDE found differences between database and filesystem!!
+
+Summary:
+  Total number of entries:	35021
+  Added entries:		3
+  Removed entries:		1
+  Changed entries:		4
+
+---------------------------------------------------
+Added entries:
+---------------------------------------------------
+
+f++++++++++++++++: /tmp/.x/payload
+f++++++++++++++++: /home/backup2/.ssh/authorized_keys
+f++++++++++++++++: /usr/bin/.sysd
+
+---------------------------------------------------
+Removed entries:
+---------------------------------------------------
+
+f----------------: /var/log/old.log
+
+---------------------------------------------------
+Changed entries:
+---------------------------------------------------
+
+f > ... mc.pH..: /etc/passwd
+f > ... mc..H..: /etc/ssh/sshd_config
+f   ..P.  .C...: /usr/bin/find
+f > ... mc..H..: /usr/sbin/sshd
+
+---------------------------------------------------
+Detailed information about changes:
+---------------------------------------------------
+
+File: /etc/passwd
+ Size      : 2200                             | 2262
+ SHA256    : CCCC3333=                        | DDDD4444=
+
+File: /etc/ssh/sshd_config
+ Mtime     : 2026-10-01 10:00:00 +0000        | 2026-12-11 01:00:00 +0000
+ SHA256    : EEEE5555=                        | FFFF6666=
+
+File: /usr/bin/find
+ Perm      : -rwxr-xr-x                       | -rwsr-xr-x
+
+File: /usr/sbin/sshd
+ SHA256    : 1234AAAA=                        | 5678BBBB=
+
+
+---------------------------------------------------
+The attributes of the (uncompressed) database(s):
+---------------------------------------------------
+
+/var/lib/aide/aide.db
+  SHA256    : x7k2Q0sD3Wm9v1Hq8Rz4Yb6Nc5Ta2Lg1Uo3Ie7Pf9Kk=
+
+---------------------------------------------------
+End timestamp: 2026-12-11 06:45:29 -0300 (run time: 1m 19s)
