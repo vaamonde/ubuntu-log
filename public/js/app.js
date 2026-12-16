@@ -20,9 +20,13 @@
     tcpw_deny: 'TCP-Wrappers · negado', tcpw_allow: 'TCP-Wrappers · permitido',
     f2b_ban: 'Fail2Ban · ban', f2b_unban: 'Fail2Ban · unban', f2b_found: 'Fail2Ban · falha detectada', f2b_restore: 'Fail2Ban · ban restaurado', f2b_already: 'Fail2Ban · já banido', f2b_other: 'Fail2Ban · outro',
     sys_alert: 'Sistema · alerta', other: 'Outros',
+<<<<<<< HEAD
     aide_report: 'AIDE · relatório', aide_added: 'AIDE · adicionado', aide_removed: 'AIDE · removido', aide_changed: 'AIDE · alterado', aide_error: 'AIDE · erro',
     aa_denied: 'AppArmor · negado', aa_allowed: 'AppArmor · complain (permitido)', aa_audit: 'AppArmor · auditoria', aa_status: 'AppArmor · perfil/estado', aa_error: 'AppArmor · erro',
     rsyslog_start: 'Rsyslog · início/HUP', rsyslog_stop: 'Rsyslog · parada', rsyslog_error: 'Rsyslog · erro', log_net_listen: 'Rsyslog · escuta na rede', log_loss: 'Logs · perda/supressão', log_repeat: 'Logs · mensagem repetida', journal_error: 'Journald · erro', journal_vacuum: 'Journald · limpeza', logrotate_error: 'Logrotate · erro', clock_change: 'Relógio alterado', log_service_stop: 'Serviço de log parado'
+=======
+    aide_report: 'AIDE · relatório', aide_added: 'AIDE · adicionado', aide_removed: 'AIDE · removido', aide_changed: 'AIDE · alterado', aide_error: 'AIDE · erro'
+>>>>>>> fae5d22bce45311058933ebf95e641be764061ab
   };
   const catLabel = (c) => CAT[c] || (c.startsWith('audit_') ? 'Audit · ' + c.slice(6).toUpperCase() : c);
 
@@ -51,7 +55,11 @@
   const getF = (k) => (S.filters[k] = S.filters[k] || defFilter());
   const logName = (id) => { const l = S.cfg.logs.find((x) => x.id === id); return l ? l.name : id; };
 
+<<<<<<< HEAD
   const PKGKW = { 'openssh-server': 'openssh', 'openssh-client': 'openssh', libssl3t64: 'openssl', libssl3: 'openssl', 'policykit-1': 'polkit', polkitd: 'polkit', auditd: 'auditd', libwrap0: 'tcp_wrappers', tcpd: 'tcp_wrappers', 'aide-common': 'aide', apparmor: 'apparmor', libapparmor1: 'apparmor', rsyslog: 'rsyslog', systemd: 'systemd', snapd: 'snapd', libc6: 'glibc', 'ubuntu-pro-client': 'ubuntu pro', 'ubuntu-advantage-tools': 'ubuntu pro' };
+=======
+  const PKGKW = { 'openssh-server': 'openssh', 'openssh-client': 'openssh', libssl3t64: 'openssl', libssl3: 'openssl', 'policykit-1': 'polkit', polkitd: 'polkit', auditd: 'auditd', libwrap0: 'tcp_wrappers', tcpd: 'tcp_wrappers', 'aide-common': 'aide', libc6: 'glibc', 'ubuntu-pro-client': 'ubuntu pro', 'ubuntu-advantage-tools': 'ubuntu pro' };
+>>>>>>> fae5d22bce45311058933ebf95e641be764061ab
   const cveQuery = (name, version) => `${PKGKW[name] || name} ${String(version || '').replace(/^\d+:/, '').split(/[-+~]/)[0]}`.trim();
 
   // ---------- gráficos (SVG sem bibliotecas) ----------

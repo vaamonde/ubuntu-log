@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 Sun Dec 13 00:12:24 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 7562
 Sun Dec 13 03:12:48 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 1253
 Sun Dec 13 06:03:24 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 5199
@@ -22,3 +23,29 @@ Tue Dec 15 12:07:39 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local
 Tue Dec 15 15:02:19 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 3662
 Tue Dec 15 18:00:09 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 1496
 Tue Dec 15 21:13:05 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 4632
+=======
+Tue Dec  8 11:59:10 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 4527
+Tue Dec  8 14:59:33 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 7282
+Tue Dec  8 17:50:10 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 9589
+Tue Dec  8 20:55:54 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 4073
+Tue Dec  8 23:58:33 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 1253
+Wed Dec  9 02:44:22 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 2144
+Wed Dec  9 05:49:06 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 6707
+Wed Dec  9 08:46:03 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 5392
+Wed Dec  9 11:52:58 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 7116
+Wed Dec  9 14:49:16 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 9480
+Wed Dec  9 17:56:02 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 1028
+Wed Dec  9 20:56:32 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 2798
+Wed Dec  9 23:54:04 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 2455
+Thu Dec 10 02:54:01 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 1167
+Thu Dec 10 05:56:06 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 1639
+Thu Dec 10 08:59:41 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 6979
+Thu Dec 10 11:58:49 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 3658
+Thu Dec 10 14:54:16 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 3507
+Thu Dec 10 17:52:17 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 2232
+Thu Dec 10 21:00:06 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 5876
+Thu Dec 10 23:54:25 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 3291
+Fri Dec 11 02:49:05 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 1453
+Fri Dec 11 05:46:55 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 203.0.113.10 | Porta Remota 50000 | Processo Local 4677
+Fri Dec 11 08:59:51 UTC 2026 | Serviço Local sshd | Porta Local 22 | Host Local 10.0.0.2 | Hostname srv-ubuntu | Host Remoto 10.0.0.5 | Porta Remota 50000 | Processo Local 6464
+>>>>>>> fae5d22bce45311058933ebf95e641be764061ab
