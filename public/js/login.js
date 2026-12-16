@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  fetch('/api/about').then((r) => r.json()).then((a) => { document.getElementById('ver').textContent = a.name + ' — versão ' + a.version; }).catch(() => {});
   const f = document.getElementById('f'), err = document.getElementById('err');
   f.addEventListener('submit', async (e) => {
     e.preventDefault();

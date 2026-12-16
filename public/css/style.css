@@ -141,3 +141,7 @@ dl.kv { display: grid; grid-template-columns: 130px 1fr; gap: 4px 12px; margin: 
 .login input { padding: 9px 10px; }
 .login button { width: 100%; padding: 10px; }
 .err-text { color: var(--high); min-height: 20px; font-size: 13px; margin-bottom: 8px; }
+
+a.chip { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); display: inline-block; }
+a.chip:hover { border-color: var(--accent); text-decoration: none; }
+.credits { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); text-align: center; line-height: 1.6; }
