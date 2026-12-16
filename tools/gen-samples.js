@@ -178,11 +178,7 @@ A('apt-get-upgrade', ['Reading package lists...', 'Building dependency tree...',
 A('apt-get-dist-upgrade', ['Reading package lists...', ...sim, `Inst ubuntu-drivers-common [1:0.9.7.6ubuntu3] (1:0.9.7.6ubuntu3.1 ${upd})`, 'Remv linux-image-6.8.0-31-generic [6.8.0-31.31]'].join('\n'));
 A('apt-get-autoremove', 'Remv linux-headers-6.8.0-31 [6.8.0-31.31]\nRemv libfoo1 [1.0]\n');
 A('apt-mark-showhold', 'nginx\n');
-<<<<<<< HEAD
 A('dpkg-query', ['openssh-server\t1:9.6p1-3ubuntu13.4\tii ', 'openssh-client\t1:9.6p1-3ubuntu13.4\tii ', 'sudo\t1.9.15p5-3ubuntu5\tii ', 'libssl3t64\t3.0.13-0ubuntu3.4\tii ', 'fail2ban\t1.0.2-3ubuntu0.1\tii ', 'ufw\t0.36.2-6\tii ', 'rsyslog\t8.2312.0-3ubuntu9\tii ', 'apparmor\t4.0.1really4.0.1-0ubuntu0.24.04.3\tii ', 'auditd\t1:3.1.2-2.1build1\tii ', 'aide\t0.18.6-2build1\tii ', 'libwrap0\t7.6.q-33\tii ', 'bash\t5.2.21-2ubuntu4\tii '].join('\n') + '\n');
-=======
-A('dpkg-query', ['openssh-server\t1:9.6p1-3ubuntu13.4\tii ', 'openssh-client\t1:9.6p1-3ubuntu13.4\tii ', 'sudo\t1.9.15p5-3ubuntu5\tii ', 'libssl3t64\t3.0.13-0ubuntu3.4\tii ', 'fail2ban\t1.0.2-3ubuntu0.1\tii ', 'ufw\t0.36.2-6\tii ', 'auditd\t1:3.1.2-2.1build1\tii ', 'aide\t0.18.6-2build1\tii ', 'libwrap0\t7.6.q-33\tii ', 'bash\t5.2.21-2ubuntu4\tii '].join('\n') + '\n');
->>>>>>> fae5d22bce45311058933ebf95e641be764061ab
 A('dpkg-count', '.\n'.repeat(612));
 A('os-release', 'PRETTY_NAME="Ubuntu 24.04.1 LTS"\nVERSION_ID="24.04"\nVERSION_CODENAME=noble\n');
 A('uname', '6.8.0-48-generic\n');
